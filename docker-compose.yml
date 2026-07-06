@@ -1,0 +1,46 @@
+services:
+  # LanguageTool — grammar & spell check (same as grammarly-app)
+  languagetool:
+    image: erikvl87/languagetool:latest
+    ports:
+      - "8010:8010"
+    environment:
+      - langtool_languageModel=/ngrams
+      - Java_Xms=256m
+      - Java_Xmx=1g
+    volumes:
+      - ./data/ngrams:/ngrams
+
+  # LiveKit — WebRTC SFU for live classrooms
+  livekit:
+    image: livekit/livekit-server:latest
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "7882:7882/udp"
+    command: --config /etc/livekit.yaml
+    volumes:
+      - ./docker/livekit.yaml:/etc/livekit.yaml
+
+  # Meilisearch — full-text search
+  meilisearch:
+    image: getmeili/meilisearch:latest
+    ports:
+      - "7700:7700"
+    environment:
+      - MEILI_MASTER_KEY=${MEILISEARCH_API_KEY:-masterKey}
+      - MEILI_ENV=development
+    volumes:
+      - ./data/meilisearch:/meili_data
+
+  # PostgreSQL — local development database
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=comenius
+      - POSTGRES_PASSWORD=comenius
+      - POSTGRES_DB=comenius
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data

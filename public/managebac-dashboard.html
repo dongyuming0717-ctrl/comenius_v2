@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ManageBac Dashboard — 1:1 Replica</title>
+<style>
+  /* ═══════════════════════════════════════════════════════
+     ManageBac Design System — Exact Token Replication
+     ═══════════════════════════════════════════════════════ */
+  :root {
+    --sidebar-bg: #1A2332;
+    --sidebar-hover: #253449;
+    --sidebar-active: #253449;
+    --sidebar-text: #8B9CB5;
+    --sidebar-text-active: #FFFFFF;
+    --sidebar-border: #2A3A52;
+    --sidebar-width: 220px;
+
+    --brand-blue: #1E4DB7;
+    --brand-blue-light: #E8F0FE;
+    --brand-blue-hover: #1A3F9E;
+
+    --bg-page: #F4F6F8;
+    --bg-card: #FFFFFF;
+    --bg-header: #FFFFFF;
+
+    --text-primary: #1E293B;
+    --text-secondary: #64748B;
+    --text-muted: #94A3B8;
+
+    --border: #E2E8F0;
+    --border-light: #F1F5F9;
+    --radius: 8px;
+
+    --green: #10B981;
+    --green-bg: #ECFDF5;
+    --amber: #F59E0B;
+    --amber-bg: #FFFBEB;
+    --red: #EF4444;
+    --red-bg: #FEF2F2;
+    --purple: #8B5CF6;
+    --purple-bg: #F5F3FF;
+
+    --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: var(--font); background: var(--bg-page); color: var(--text-primary); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+
+  /* ════════════ LAYOUT ════════════ */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-width); background: var(--sidebar-bg);
+    display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px;
+    padding: 16px 20px; border-bottom: 1px solid var(--sidebar-border);
+  }
+  .sidebar-logo .logo-icon {
+    width: 32px; height: 32px; background: var(--brand-blue);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 16px; font-weight: 700;
+  }
+  .sidebar-logo .logo-text { color: #fff; font-size: 14px; font-weight: 600; }
+
+  .sidebar-nav { flex: 1; overflow-y: auto; padding: 12px 8px; }
+  .sidebar-nav .nav-section { margin-bottom: 8px; }
+  .sidebar-nav .nav-section-title {
+    padding: 8px 12px 4px; font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    color: #4A5568;
+  }
+  .sidebar-nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px; border-radius: 6px; color: var(--sidebar-text);
+    text-decoration: none; font-size: 13px; transition: all 0.15s;
+  }
+  .sidebar-nav a:hover { background: var(--sidebar-hover); color: #fff; }
+  .sidebar-nav a.active { background: var(--sidebar-active); color: #fff; font-weight: 500; }
+  .sidebar-nav a .nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.7; }
+  .sidebar-nav a.active .nav-icon, .sidebar-nav a:hover .nav-icon { opacity: 1; }
+  .sidebar-nav a .badge {
+    margin-left: auto; background: var(--red); color: #fff;
+    font-size: 10px; padding: 1px 7px; border-radius: 10px; font-weight: 600;
+  }
+
+  .sidebar-user {
+    border-top: 1px solid var(--sidebar-border);
+    padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .sidebar-user .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--brand-blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+  }
+  .sidebar-user .user-info { min-width: 0; }
+  .sidebar-user .user-name { color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sidebar-user .user-role { color: var(--sidebar-text); font-size: 11px; }
+
+  /* ── MAIN ── */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+  .header {
+    height: 56px; background: var(--bg-header); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; flex-shrink: 0;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .header-breadcrumb { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+  .header-breadcrumb .current { color: var(--text-primary); font-weight: 500; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .header-btn {
+    width: 36px; height: 36px; border: none; background: transparent;
+    border-radius: 8px; color: var(--text-secondary); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+  }
+  .header-btn:hover { background: var(--border-light); color: var(--text-primary); }
+  .header-btn .dot { position: relative; }
+  .header-btn .dot::after {
+    content: ''; position: absolute; top: 2px; right: 2px;
+    width: 7px; height: 7px; background: var(--red); border-radius: 50%; border: 2px solid #fff;
+  }
+  .header-avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--brand-blue-light);
+    color: var(--brand-blue); display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; margin-left: 8px; cursor: pointer;
+  }
+
+  /* ── CONTENT ── */
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  .content-header { margin-bottom: 24px; }
+  .content-header h1 { font-size: 20px; font-weight: 600; color: var(--text-primary); }
+  .content-header p { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* ── STATS ROW ── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--bg-card); border-radius: var(--radius);
+    border: 1px solid var(--border); border-left: 4px solid var(--brand-blue);
+    padding: 18px 20px; display: flex; align-items: center; gap: 14px;
+  }
+  .stat-card.accent-green  { border-left-color: var(--green); }
+  .stat-card.accent-amber  { border-left-color: var(--amber); }
+  .stat-card.accent-purple { border-left-color: var(--purple); }
+  .stat-card .stat-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .stat-card .stat-icon.blue   { background: var(--brand-blue-light); color: var(--brand-blue); }
+  .stat-card .stat-icon.green  { background: var(--green-bg); color: var(--green); }
+  .stat-card .stat-icon.amber  { background: var(--amber-bg); color: var(--amber); }
+  .stat-card .stat-icon.purple { background: var(--purple-bg); color: var(--purple); }
+  .stat-card .stat-icon svg { width: 20px; height: 20px; }
+  .stat-card .stat-value { font-size: 24px; font-weight: 700; color: var(--text-primary); line-height: 1; }
+  .stat-card .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* ── TWO COLUMN GRID ── */
+  .content-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .content-grid .span-2 { grid-column: span 2; }
+
+  /* ── SECTION CARD ── */
+  .section-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .section-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--border-light);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .section-header h2 { font-size: 14px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+  .section-header h2 .sec-icon { color: var(--brand-blue); }
+  .section-header .view-all { font-size: 12px; color: var(--brand-blue); text-decoration: none; font-weight: 500; }
+  .section-header .view-all:hover { text-decoration: underline; }
+  .section-body { padding: 0; }
+
+  /* ── DEADLINE LIST ── */
+  .deadline-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px; border-bottom: 1px solid var(--border-light);
+  }
+  .deadline-item:last-child { border-bottom: none; }
+  .deadline-left { display: flex; align-items: center; gap: 12px; }
+  .deadline-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .deadline-icon.upcoming { background: var(--brand-blue-light); color: var(--brand-blue); }
+  .deadline-icon.overdue { background: var(--red-bg); color: var(--red); }
+  .deadline-icon svg { width: 16px; height: 16px; }
+  .deadline-info .deadline-title { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+  .deadline-info .deadline-meta { font-size: 11px; color: var(--text-muted); }
+  .deadline-right { display: flex; align-items: center; gap: 12px; }
+  .deadline-date { font-size: 12px; color: var(--text-secondary); }
+  .deadline-date.overdue { color: var(--red); font-weight: 500; }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 500;
+  }
+  .badge-upcoming { background: var(--brand-blue-light); color: var(--brand-blue); }
+  .badge-overdue  { background: var(--red-bg); color: var(--red); }
+  .badge-complete { background: var(--green-bg); color: #059669; }
+  .badge-pending  { background: var(--amber-bg); color: #B45309; }
+
+  /* ── ACTIVITY LIST ── */
+  .activity-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px; border-bottom: 1px solid var(--border-light);
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-left { display: flex; align-items: center; gap: 12px; }
+  .activity-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .activity-dot.practice { background: var(--brand-blue); }
+  .activity-dot.writing  { background: var(--purple); }
+  .activity-title { font-size: 13px; color: var(--text-primary); }
+  .activity-right { display: flex; align-items: center; gap: 16px; }
+  .activity-score { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+  .activity-time { font-size: 12px; color: var(--text-muted); width: 80px; text-align: right; }
+
+  /* ── CALENDAR ── */
+  .calendar { padding: 16px 20px; }
+  .calendar-month { text-align: center; font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px; }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+  .calendar-grid .day-header { font-size: 11px; color: var(--text-muted); padding: 4px 0; font-weight: 500; }
+  .calendar-grid .day {
+    font-size: 12px; padding: 5px 0; border-radius: 4px;
+    color: var(--text-secondary); cursor: default;
+  }
+  .calendar-grid .day.today { background: var(--brand-blue); color: #fff; font-weight: 600; }
+  .calendar-grid .day.has-event { background: var(--brand-blue-light); color: var(--brand-blue); font-weight: 600; }
+
+  /* ── REVIEW LIST ── */
+  .review-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; background: var(--border-light); border-radius: 6px;
+    margin: 0 20px 8px;
+  }
+  .review-item:last-child { margin-bottom: 16px; }
+  .review-name { font-size: 13px; color: var(--text-primary); }
+
+  /* ── QUICK ACTIONS ── */
+  .quick-action {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 6px; color: var(--text-primary);
+    text-decoration: none; font-size: 13px; transition: background 0.15s;
+    margin: 0 20px;
+  }
+  .quick-action:last-child { margin-bottom: 16px; }
+  .quick-action:hover { background: var(--border-light); }
+  .quick-action .qa-icon { width: 18px; height: 18px; color: var(--brand-blue); flex-shrink: 0; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 1024px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .content-grid { grid-template-columns: 1fr; }
+    .content-grid .span-2 { grid-column: span 1; }
+  }
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .stats-row { grid-template-columns: 1fr; }
+  }
+
+  /* ── SVG ICONS INLINE ── */
+  .icon-sm { width: 16px; height: 16px; }
+  .icon-md { width: 20px; height: 20px; }
+  .icon-lg { width: 24px; height: 24px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ══════════════════════════ SIDEBAR ══════════════════════════ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">M</div>
+      <span class="logo-text">ManageBac</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <!-- Main -->
+      <div class="nav-section">
+        <div class="nav-section-title">Main</div>
+        <a href="#" class="active">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a href="#">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Students
+        </a>
+        <a href="#">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Classes
+          <span class="badge">3</span>
+        </a>
+        <a href="#">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Tasks & Deadlines
+          <span class="badge">5</span>
+        </a>
+      </div>
+
+      <!-- IB Core -->
+      <div class="nav-section">
+        <div class="nav-section-title">IB Core</div>
+        <a href="#">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          CAS
+        </a>
+        <a href="#">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          TOK
+        </a>
+        <a href="#">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          EE
+        </a>
+      </div>
+
+      <!-- Portfolio -->
+      <div class="nav-section">
+        <div class="nav-section-title">Portfolio</div>
+        <a href="#">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Files
+        </a>
+        <a href="#">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Reflections
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="avatar">SN</div>
+      <div class="user-info">
+        <div class="user-name">Student Name</div>
+        <div class="user-role">Grade 11 · IBDP</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════ MAIN ══════════════════════════ -->
+  <div class="main">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <button class="header-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="header-breadcrumb">
+          <span>Home</span>
+          <span>/</span>
+          <span class="current">Dashboard</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="header-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="header-btn"><div class="dot">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div></button>
+        <button class="header-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <div class="header-avatar">SN</div>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="content">
+      <div class="content-header">
+        <h1>Dashboard</h1>
+        <p>Welcome back, Student Name. Here's your overview for today.</p>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon blue">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <div>
+            <div class="stat-value">6</div>
+            <div class="stat-label">Active Classes</div>
+          </div>
+        </div>
+        <div class="stat-card accent-green">
+          <div class="stat-icon green">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <div>
+            <div class="stat-value">87%</div>
+            <div class="stat-label">On-Time Submission</div>
+          </div>
+        </div>
+        <div class="stat-card accent-amber">
+          <div class="stat-icon amber">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+          </div>
+          <div>
+            <div class="stat-value">5</div>
+            <div class="stat-label">Upcoming Deadlines</div>
+          </div>
+        </div>
+        <div class="stat-card accent-purple">
+          <div class="stat-icon purple">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">CAS Hours This Week</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="content-grid">
+
+        <!-- Deadlines & Tasks (spans 2 columns) -->
+        <div class="section-card span-2">
+          <div class="section-header">
+            <h2>
+              <svg class="icon-sm sec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Tasks & Deadlines
+            </h2>
+            <a href="#" class="view-all">View all →</a>
+          </div>
+          <div class="section-body">
+            <div class="deadline-item">
+              <div class="deadline-left">
+                <div class="deadline-icon overdue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div class="deadline-info">
+                  <div class="deadline-title">Economics IA — First Draft</div>
+                  <div class="deadline-meta">Economics HL · Mr. Zhang</div>
+                </div>
+              </div>
+              <div class="deadline-right">
+                <span class="deadline-date overdue">Yesterday</span>
+                <span class="badge badge-overdue">Overdue</span>
+              </div>
+            </div>
+            <div class="deadline-item">
+              <div class="deadline-left">
+                <div class="deadline-icon upcoming">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+                </div>
+                <div class="deadline-info">
+                  <div class="deadline-title">Math HL — Calculus Problem Set</div>
+                  <div class="deadline-meta">Mathematics AA HL · Ms. Chen</div>
+                </div>
+              </div>
+              <div class="deadline-right">
+                <span class="deadline-date">Jul 7, 2026</span>
+                <span class="badge badge-upcoming">Upcoming</span>
+              </div>
+            </div>
+            <div class="deadline-item">
+              <div class="deadline-left">
+                <div class="deadline-icon upcoming">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+                </div>
+                <div class="deadline-info">
+                  <div class="deadline-title">TOK Essay — Prescribed Title Draft</div>
+                  <div class="deadline-meta">TOK · Dr. Wang</div>
+                </div>
+              </div>
+              <div class="deadline-right">
+                <span class="deadline-date">Jul 12, 2026</span>
+                <span class="badge badge-upcoming">Upcoming</span>
+              </div>
+            </div>
+            <div class="deadline-item">
+              <div class="deadline-left">
+                <div class="deadline-icon upcoming">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+                </div>
+                <div class="deadline-info">
+                  <div class="deadline-title">Physics — Lab Report #3</div>
+                  <div class="deadline-meta">Physics HL · Mr. Brown</div>
+                </div>
+              </div>
+              <div class="deadline-right">
+                <span class="deadline-date">Jul 15, 2026</span>
+                <span class="badge badge-upcoming">Upcoming</span>
+              </div>
+            </div>
+            <div class="deadline-item">
+              <div class="deadline-left">
+                <div class="deadline-icon upcoming">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+                </div>
+                <div class="deadline-info">
+                  <div class="deadline-title">CAS Reflection — Service Project</div>
+                  <div class="deadline-meta">CAS · Ms. Johnson</div>
+                </div>
+              </div>
+              <div class="deadline-right">
+                <span class="deadline-date">Jul 20, 2026</span>
+                <span class="badge badge-upcoming">Upcoming</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar Column -->
+        <div style="display:flex; flex-direction:column; gap:20px;">
+
+          <!-- Calendar -->
+          <div class="section-card">
+            <div class="section-header">
+              <h2>
+                <svg class="icon-sm sec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Calendar
+              </h2>
+            </div>
+            <div class="calendar">
+              <div class="calendar-month">July 2026</div>
+              <div class="calendar-grid">
+                <span class="day-header">Mo</span><span class="day-header">Tu</span><span class="day-header">We</span><span class="day-header">Th</span><span class="day-header">Fr</span><span class="day-header">Sa</span><span class="day-header">Su</span>
+                <!-- 30 31 1 2 3 4 5 -->
+                <span class="day" style="opacity:0.4">30</span>
+                <span class="day" style="opacity:0.4">31</span>
+                <span class="day">1</span>
+                <span class="day has-event">2</span>
+                <span class="day today">3</span>
+                <span class="day">4</span>
+                <span class="day">5</span>
+                <!-- 6 7 8 9 10 11 12 -->
+                <span class="day has-event">7</span>
+                <span class="day">8</span>
+                <span class="day">9</span>
+                <span class="day">10</span>
+                <span class="day">11</span>
+                <span class="day has-event">12</span>
+                <span class="day">13</span>
+                <!-- ... etc -->
+                <span class="day">14</span>
+                <span class="day has-event">15</span>
+                <span class="day">16</span>
+                <span class="day">17</span>
+                <span class="day">18</span>
+                <span class="day">19</span>
+                <span class="day has-event">20</span>
+                <span class="day">21</span>
+                <span class="day">22</span>
+                <span class="day">23</span>
+                <span class="day">24</span>
+                <span class="day">25</span>
+                <span class="day">26</span>
+                <span class="day">27</span>
+                <span class="day">28</span>
+                <span class="day">29</span>
+                <span class="day">30</span>
+                <span class="day">31</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Topics to Review -->
+          <div class="section-card">
+            <div class="section-header">
+              <h2>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--amber);"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                Needs Attention
+              </h2>
+            </div>
+            <div style="padding-top:4px">
+              <div class="review-item">
+                <span class="review-name">Economics IA Draft</span>
+                <span class="badge badge-overdue">Overdue</span>
+              </div>
+              <div class="review-item">
+                <span class="review-name">CAS Reflections (3 missing)</span>
+                <span class="badge badge-pending">Pending</span>
+              </div>
+              <div class="review-item" style="margin-bottom:16px">
+                <span class="review-name">Math Portfolio</span>
+                <span class="badge badge-pending">Incomplete</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="section-card">
+            <div class="section-header">
+              <h2>Quick Actions</h2>
+            </div>
+            <div style="padding:8px 0">
+              <a href="#" class="quick-action">
+                <svg class="qa-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add CAS Experience
+              </a>
+              <a href="#" class="quick-action">
+                <svg class="qa-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Submit Assignment
+              </a>
+              <a href="#" class="quick-action" style="margin-bottom:16px">
+                <svg class="qa-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download Report
+              </a>
+            </div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="section-card">
+            <div class="section-header">
+              <h2>
+                <svg class="icon-sm sec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Recent Activity
+              </h2>
+            </div>
+            <div class="section-body">
+              <div class="activity-item">
+                <div class="activity-left">
+                  <div class="activity-dot practice"></div>
+                  <span class="activity-title">Economics Practice — PED</span>
+                </div>
+                <div class="activity-right">
+                  <span class="activity-score">4/5</span>
+                  <span class="activity-time">10 min ago</span>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-left">
+                  <div class="activity-dot writing"></div>
+                  <span class="activity-title">TOK Essay — Submitted</span>
+                </div>
+                <div class="activity-right">
+                  <span class="activity-score">8/12</span>
+                  <span class="activity-time">2 hrs ago</span>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-left">
+                  <div class="activity-dot practice"></div>
+                  <span class="activity-title">Math HL — Vectors Quiz</span>
+                </div>
+                <div class="activity-right">
+                  <span class="activity-score">85%</span>
+                  <span class="activity-time">Yesterday</span>
+                </div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-left">
+                  <div class="activity-dot practice"></div>
+                  <span class="activity-title">Physics — Mechanics Drill</span>
+                </div>
+                <div class="activity-right">
+                  <span class="activity-score">6/8</span>
+                  <span class="activity-time">2 days ago</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Announcements -->
+      <div style="margin-top:20px; display:grid; grid-template-columns: 1fr 1fr 1fr; gap:20px;">
+        <div class="section-card">
+          <div class="section-header">
+            <h2>
+              <svg class="icon-sm sec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              School Announcements
+            </h2>
+          </div>
+          <div class="section-body">
+            <div class="activity-item">
+              <div class="activity-left" style="flex-direction:column; align-items:flex-start; gap:2px;">
+                <span class="activity-title" style="font-weight:500">End of Semester Report Cards</span>
+                <span style="font-size:11px; color:var(--text-muted)">Report cards will be published on July 25th.</span>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-left" style="flex-direction:column; align-items:flex-start; gap:2px;">
+                <span class="activity-title" style="font-weight:500">University Visit: Imperial College</span>
+                <span style="font-size:11px; color:var(--text-muted)">July 10th, 2:00 PM — Main Hall</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <h2>
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--green);"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              Recently Graded
+            </h2>
+          </div>
+          <div class="section-body">
+            <div class="activity-item">
+              <div class="activity-left" style="flex-direction:column; align-items:flex-start; gap:2px;">
+                <span class="activity-title" style="font-weight:500">Math HL — Calculus Test</span>
+                <span style="font-size:11px; color:var(--text-muted)">Graded by Ms. Chen</span>
+              </div>
+              <div class="activity-right">
+                <span class="badge badge-complete">92%</span>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-left" style="flex-direction:column; align-items:flex-start; gap:2px;">
+                <span class="activity-title" style="font-weight:500">Physics — Waves Quiz</span>
+                <span style="font-size:11px; color:var(--text-muted)">Graded by Mr. Brown</span>
+              </div>
+              <div class="activity-right">
+                <span class="badge badge-complete">78%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-header">
+            <h2>
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--purple);"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              CAS Progress
+            </h2>
+          </div>
+          <div style="padding:16px 20px;">
+            <div style="margin-bottom:12px">
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span>Creativity</span><span style="font-weight:600">18/25 hrs</span>
+              </div>
+              <div style="height:6px; background:var(--border-light); border-radius:3px; overflow:hidden;">
+                <div style="width:72%; height:100%; background:var(--brand-blue); border-radius:3px;"></div>
+              </div>
+            </div>
+            <div style="margin-bottom:12px">
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span>Activity</span><span style="font-weight:600">22/25 hrs</span>
+              </div>
+              <div style="height:6px; background:var(--border-light); border-radius:3px; overflow:hidden;">
+                <div style="width:88%; height:100%; background:var(--green); border-radius:3px;"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span>Service</span><span style="font-weight:600">12/25 hrs</span>
+              </div>
+              <div style="height:6px; background:var(--border-light); border-radius:3px; overflow:hidden;">
+                <div style="width:48%; height:100%; background:var(--amber); border-radius:3px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

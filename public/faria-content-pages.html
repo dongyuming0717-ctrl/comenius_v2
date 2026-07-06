@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Faria Content Pages v2</title>
+<style>
+:root{--blue:#176de7;--green:#17c964;--orange:#f97316;--purple:#8b5cf6;--red:#ef4444;--bg:#f1f4f8;--card:#fff;--b1:#cbd5e1;--b2:#eef2f6;--t1:#111827;--t2:#42526b;--t3:#8a98aa}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Inter,-apple-system,sans-serif;background:var(--bg);color:var(--t1);padding:30px;display:flex;flex-direction:column;gap:36px}
+h2.section-label{font-size:13px;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+
+/* ═══ PANEL — Faria exact: border wraps header+body, header inside ═══ */
+.panel{border:1px solid var(--b1);border-radius:5px;background:var(--card);overflow:hidden}
+.panel-hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
+.panel-hdr h3{font-size:20px;font-weight:800;color:#4b5b70}
+.view-btn{height:36px;padding:0 16px;border-radius:6px;border:1px solid var(--b1);background:#fff;color:#415067;font-size:14px;font-weight:700;cursor:pointer}
+.panel-body{padding:0 16px 16px}
+.panel-body-full{padding:0} /* no padding for list items */
+
+/* ═══ STAT CARDS — with colored left border ═══ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.stat{background:var(--card);border:1px solid var(--b1);border-radius:5px;padding:16px;display:flex;align-items:center;gap:12px}
+.stat.bl4{border-left:4px solid var(--blue)}.stat.gl4{border-left:4px solid var(--green)}.stat.ol4{border-left:4px solid var(--orange)}.stat.pl4{border-left:4px solid var(--purple)}
+.stat .sq{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;font-size:20px}
+.stat .num{font-size:24px;font-weight:800;line-height:1}
+.stat .lbl{font-size:12px;color:var(--t2);margin-top:2px}
+
+/* ═══ LIST ITEMS — exactly like Faria deadline items ═══ */
+.lst{padding:0}
+.lst-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--b2)}
+.lst-item:last-child{border-bottom:0}
+.lst-l{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+
+/* Date box */
+.db{width:48px;height:53px;border:1px solid #9bb5dc;border-radius:4px;text-align:center;overflow:hidden;flex-shrink:0}
+.db .mon{height:21px;background:#ff4d55;color:#fff;font-size:12px;line-height:21px;font-weight:600}
+.db .mon.gray{background:#94a3b8}
+.db .day{font-size:20px;font-weight:800;line-height:31px}
+
+/* Icon square */
+.isq{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;font-size:16px}
+
+.lst-title{font-size:13px;font-weight:700}
+.lst-meta{font-size:12px;color:var(--t3);margin-top:2px}
+.lst-sub{font-size:13px;color:var(--t2);margin-top:4px;line-height:1.4}
+
+/* ═══ TAGS — 2px thick borders ═══ */
+.tag{font-size:11px;font-weight:700;padding:2px 10px;border-radius:10px;border:2px solid;display:inline-flex;white-space:nowrap}
+.t-blue{border-color:var(--blue);color:var(--blue);background:#eaf4ff}
+.t-green{border-color:var(--green);color:var(--green);background:#eefff5}
+.t-orange{border-color:var(--orange);color:var(--orange);background:#fff7ec}
+.t-purple{border-color:var(--purple);color:var(--purple);background:#f5f3ff}
+.t-red{border-color:var(--red);color:var(--red);background:#fff5f5}
+
+/* ═══ CALENDAR EVENT — left bar only, right rounded ═══ */
+.evt{border-left:4px solid;border-radius:0 4px 4px 0;padding:10px 12px;margin-bottom:8px;height:52px;display:flex;flex-direction:column;justify-content:center}
+.evt .time{font-size:12px;color:#344258}
+.evt .ttl{font-size:13px;font-weight:800}
+
+/* ═══ DEADLINE ITEM — clock icon + title + progress ═══ */
+.dd{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--b2)}
+.dd:last-child{border-bottom:0}
+.dd-icon{width:49px;height:49px;border-radius:6px;background:#ffe0df;display:grid;place-items:center;flex-shrink:0}
+.dd-icon-inner{width:27px;height:27px;border-radius:50%;background:#ef3f2e;display:grid;place-items:center;color:#fff;font-size:14px}
+.dd-title{font-size:15px;font-weight:800}
+.dd-meta{font-size:14px;color:#44546a;margin-top:4px}
+.dd-green{color:#00915a;font-weight:800}
+
+/* ═══ TILE GRID — like Quick Links cards ═══ */
+.tile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tile{border:1px solid var(--b1);border-radius:5px;background:var(--card);padding:16px;display:flex;flex-direction:column;gap:8px}
+.tile .icon{font-size:28px;line-height:1}
+.tile .name{font-size:14px;font-weight:800}
+.tile .sub{font-size:12px;color:var(--t2)}
+
+/* ═══ GRAY SECTION — like Quick Links bg ═══ */
+.gray-section{background:var(--card);border:1px solid var(--b1);border-radius:5px;overflow:hidden}
+.gray-section>.hdr{padding:14px 16px;font-size:20px;font-weight:800;color:#4b5b70}
+.gray-section>.body{border-top:1px solid var(--b2);background:#f8fafc;padding:16px}
+
+/* ═══ SPACING ═══ */
+.mb20{margin-bottom:20px}
+.g16{display:grid;gap:16px}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+  AWARDS — List with icon squares + level tags
+  ══════════════════════════════════════════ -->
+<h2 class="section-label">PAGE: Awards & Honors</h2>
+<div class="stats mb20">
+  <div class="stat bl4"><div class="sq" style="background:#eaf4ff;color:var(--blue)">🏆</div><div><div class="num">12</div><div class="lbl">Total Awards</div></div></div>
+  <div class="stat gl4"><div class="sq" style="background:#eefff5;color:var(--green)">🌍</div><div><div class="num">4</div><div class="lbl">International</div></div></div>
+  <div class="stat ol4"><div class="sq" style="background:#fff7ec;color:var(--orange)">🇨🇳</div><div><div class="num">5</div><div class="lbl">National</div></div></div>
+  <div class="stat pl4"><div class="sq" style="background:#f5f3ff;color:var(--purple)">🏫</div><div><div class="num">3</div><div class="lbl">School</div></div></div>
+</div>
+<div class="panel">
+  <div class="panel-hdr"><h3>All Awards</h3><span style="font-size:14px;color:var(--t3);font-weight:600">12 total</span></div>
+  <div class="lst">
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="isq" style="background:#fff7ec;color:var(--orange)">🏆</div>
+        <div><div class="lst-title">AMC 12 — Top 5%</div><div class="lst-meta">American Mathematics Competition · 2024.11</div></div>
+      </div>
+      <span class="tag t-orange">International</span>
+    </div>
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="isq" style="background:#fff7ec;color:var(--orange)">🧪</div>
+        <div><div class="lst-title">UKChO — Gold Award</div><div class="lst-meta">UK Chemistry Olympiad · 2024.01</div></div>
+      </div>
+      <span class="tag t-orange">International</span>
+    </div>
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="isq" style="background:#fff7ec;color:var(--orange)">📐</div>
+        <div><div class="lst-title">BPhO — Silver</div><div class="lst-meta">British Physics Olympiad · 2023.11</div></div>
+      </div>
+      <span class="tag t-orange">International</span>
+    </div>
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="isq" style="background:#fff7ec;color:var(--orange)">📊</div>
+        <div><div class="lst-title">NEC — National Finalist</div><div class="lst-meta">National Economics Challenge · 2023.06</div></div>
+      </div>
+      <span class="tag t-green">National</span>
+    </div>
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="isq" style="background:#eaf4ff;color:var(--blue)">🏅</div>
+        <div><div class="lst-title">School Math Star</div><div class="lst-meta">Internal Award · 2023.03</div></div>
+      </div>
+      <span class="tag t-purple">School</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  TESTS — List with score chips (inside title)
+  ══════════════════════════════════════════ -->
+<h2 class="section-label">PAGE: Standardized Tests</h2>
+<div class="stats mb20">
+  <div class="stat bl4"><div class="sq" style="background:#eaf4ff;color:var(--blue)">📝</div><div><div class="num">4</div><div class="lbl">Total Tests</div></div></div>
+  <div class="stat gl4"><div class="sq" style="background:#eefff5;color:var(--green)">📊</div><div><div class="num">3</div><div class="lbl">Exam Types</div></div></div>
+  <div class="stat ol4"><div class="sq" style="background:#fff7ec;color:var(--orange)">🇬🇧</div><div><div class="num">2</div><div class="lbl">English</div></div></div>
+  <div class="stat pl4"><div class="sq" style="background:#f5f3ff;color:var(--purple)">🇺🇸</div><div><div class="num">2</div><div class="lbl">US Tests</div></div></div>
+</div>
+<div class="panel">
+  <div class="panel-hdr"><h3>All Test Scores</h3><span style="font-size:14px;color:var(--t3);font-weight:600">4 total</span></div>
+  <div class="lst">
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="isq" style="background:#eaf4ff;color:var(--blue)">📝</div>
+        <div><span class="lst-title">IELTS</span> <span class="tag t-blue">7.5</span><div class="lst-meta">L 8.0 · R 7.5 · W 7.0 · S 7.5 · 2024.03</div></div>
+      </div>
+    </div>
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="isq" style="background:#eefff5;color:var(--green)">📝</div>
+        <div><span class="lst-title">TOEFL</span> <span class="tag t-green">108</span><div class="lst-meta">R 28 · L 27 · S 26 · W 27 · 2023.12</div></div>
+      </div>
+    </div>
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="isq" style="background:#fff7ec;color:var(--orange)">📝</div>
+        <div><span class="lst-title">SAT</span> <span class="tag t-orange">1480</span><div class="lst-meta">Math 780 · R&W 700 · 2023.10</div></div>
+      </div>
+    </div>
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="isq" style="background:#f5f3ff;color:var(--purple)">📝</div>
+        <div><span class="lst-title">AP Calculus BC</span> <span class="tag t-purple">5</span><div class="lst-meta">2023.05</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  REFLECTIONS — Date boxes + tag clusters
+  ══════════════════════════════════════════ -->
+<h2 class="section-label">PAGE: Reflections</h2>
+<div class="stats mb20">
+  <div class="stat bl4"><div class="sq" style="background:#eaf4ff;color:var(--blue)">💭</div><div><div class="num">18</div><div class="lbl">Total</div></div></div>
+  <div class="stat gl4"><div class="sq" style="background:#eefff5;color:var(--green)">📅</div><div><div class="num">5</div><div class="lbl">This Month</div></div></div>
+  <div class="stat ol4"><div class="sq" style="background:#fff7ec;color:var(--orange)">📚</div><div><div class="num">8</div><div class="lbl">Academic</div></div></div>
+  <div class="stat pl4"><div class="sq" style="background:#f5f3ff;color:var(--purple)">🏷️</div><div><div class="num">6</div><div class="lbl">Tags Used</div></div></div>
+</div>
+<div class="panel">
+  <div class="panel-hdr"><h3>All Reflections</h3><span style="font-size:14px;color:var(--t3);font-weight:600">18 entries</span></div>
+  <div class="lst">
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="db"><div class="mon">JUL</div><div class="day">3</div></div>
+        <div>
+          <div class="lst-title">What I Learned from My EE Research</div>
+          <div style="margin-top:4px;display:flex;gap:6px"><span class="tag t-blue">Academic</span><span class="tag t-green">Skills</span><span class="tag t-purple">Growth</span></div>
+          <div class="lst-sub">The extended essay process taught me systematic research and time management. Working with primary sources in economics was eye-opening.</div>
+        </div>
+      </div>
+    </div>
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="db"><div class="mon gray">JUN</div><div class="day">28</div></div>
+        <div>
+          <div class="lst-title">CAS Service Project Reflection</div>
+          <div style="margin-top:4px;display:flex;gap:6px"><span class="tag t-orange">CAS</span><span class="tag t-red">Challenge</span></div>
+          <div class="lst-sub">Teaching English to migrant children was challenging but rewarding. I learned patience and how to adapt communication styles.</div>
+        </div>
+      </div>
+    </div>
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="db"><div class="mon gray">JUN</div><div class="day">15</div></div>
+        <div>
+          <div class="lst-title">Career Path Exploration</div>
+          <div style="margin-top:4px;display:flex;gap:6px"><span class="tag t-blue">Career</span><span class="tag t-green">University</span></div>
+          <div class="lst-sub">After talking with alumni, I'm leaning toward Economics with a focus on international development.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  TALENTS — Tile Grid (like Quick Links pattern)
+  ══════════════════════════════════════════ -->
+<h2 class="section-label">PAGE: Talents & Skills</h2>
+<div class="stats mb20">
+  <div class="stat bl4"><div class="sq" style="background:#eaf4ff;color:var(--blue)">✨</div><div><div class="num">7</div><div class="lbl">Total</div></div></div>
+  <div class="stat gl4"><div class="sq" style="background:#eefff5;color:var(--green)">🗣️</div><div><div class="num">3</div><div class="lbl">Languages</div></div></div>
+  <div class="stat ol4"><div class="sq" style="background:#fff7ec;color:var(--orange)">🎵</div><div><div class="num">2</div><div class="lbl">Arts</div></div></div>
+  <div class="stat pl4"><div class="sq" style="background:#f5f3ff;color:var(--purple)">⚽</div><div><div class="num">2</div><div class="lbl">Sports</div></div></div>
+</div>
+<!-- TALENTS uses tile grid (like Dashboard Quick Links) -->
+<div class="gray-section">
+  <div class="hdr">All Talents</div>
+  <div class="body">
+    <div class="tile-grid">
+      <div class="tile"><div class="icon">🇨🇳</div><div class="name">Chinese (Native)</div><span class="tag t-blue" style="width:fit-content">Language</span><div class="sub">Native proficiency</div></div>
+      <div class="tile"><div class="icon">🇬🇧</div><div class="name">English (C1)</div><span class="tag t-blue" style="width:fit-content">Language</span><div class="sub">IELTS 7.5</div></div>
+      <div class="tile"><div class="icon">🇯🇵</div><div class="name">Japanese</div><span class="tag t-blue" style="width:fit-content">Language</span><div class="sub">N3 Level</div></div>
+      <div class="tile"><div class="icon">🎹</div><div class="name">Piano</div><span class="tag t-purple" style="width:fit-content">Music</span><div class="sub">Grade 8 ABRSM</div></div>
+      <div class="tile"><div class="icon">💻</div><div class="name">Python</div><span class="tag t-orange" style="width:fit-content">Coding</span><div class="sub">Data analysis</div></div>
+      <div class="tile"><div class="icon">⚽</div><div class="name">Football</div><span class="tag t-green" style="width:fit-content">Sports</span><div class="sub">Varsity team</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  COUNSELING — Date boxes + session notes
+  ══════════════════════════════════════════ -->
+<h2 class="section-label">PAGE: Counseling Records</h2>
+<div class="stats mb20">
+  <div class="stat bl4"><div class="sq" style="background:#eaf4ff;color:var(--blue)">💬</div><div><div class="num">6</div><div class="lbl">Sessions</div></div></div>
+  <div class="stat gl4"><div class="sq" style="background:#eefff5;color:var(--green)">📅</div><div><div class="num">3</div><div class="lbl">This Semester</div></div></div>
+  <div class="stat ol4"><div class="sq" style="background:#fff7ec;color:var(--orange)">👥</div><div><div class="num">4</div><div class="lbl">Participants</div></div></div>
+  <div class="stat pl4"><div class="sq" style="background:#f5f3ff;color:var(--purple)">📋</div><div><div class="num">5</div><div class="lbl">With Notes</div></div></div>
+</div>
+<div class="panel">
+  <div class="panel-hdr"><h3>All Sessions</h3><span style="font-size:14px;color:var(--t3);font-weight:600">6 total</span></div>
+  <div class="lst">
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="db"><div class="mon">JUL</div><div class="day">2</div></div>
+        <div>
+          <div class="lst-title">University List Review</div>
+          <div class="lst-meta">Student · Parent · Counselor</div>
+          <div class="lst-sub">Reviewed shortlist. Added Imperial and UCL. Parent discussed London costs. Next: scholarship research.</div>
+        </div>
+      </div>
+    </div>
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="db"><div class="mon gray">JUN</div><div class="day">18</div></div>
+        <div>
+          <div class="lst-title">Personal Statement Brainstorm</div>
+          <div class="lst-meta">Student · Counselor</div>
+          <div class="lst-sub">Economics interest from family business. Narrative: market access in rural areas. Draft due Jul 15.</div>
+        </div>
+      </div>
+    </div>
+    <div class="lst-item">
+      <div class="lst-l">
+        <div class="db"><div class="mon gray">MAY</div><div class="day">24</div></div>
+        <div>
+          <div class="lst-title">Summer Plan Check-in</div>
+          <div class="lst-meta">Student · Counselor</div>
+          <div class="lst-sub">Confirmed bank internship. Online course: MIT Microeconomics. Preparing for TMUA over summer.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

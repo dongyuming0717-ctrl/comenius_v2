@@ -1,0 +1,351 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum QuestionType {
+  MCQ
+  STRUCTURED
+  ESSAY
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  GRADED
+}
+
+model User {
+  id            String       @id @default(cuid())
+  email         String       @unique
+  name          String?
+  role          Role         @default(STUDENT)
+  emailVerified Boolean      @default(false)
+  image         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  // Relations
+  accounts             Account[]
+  sessions             Session[]
+  taughtClasses        Class[]           @relation("TeacherClasses")
+  enrollments          Enrollment[]
+  submissions          Submission[]
+  ownedClasses         Class[]           @relation("StudentClasses")
+  createdAssignments  Assignment[]      @relation("AssignmentTeacher")
+  taughtLiveClasses   LiveClass[]       @relation("LiveClassTeacher")
+  profile             StudentProfile?
+  academicRecords     AcademicRecord[]
+  activities          Activity[]
+  awards              Award[]
+  talents             Talent[]
+  reflections         Reflection[]
+  counselingRecords   CounselingRecord[]
+  standardizedTests   StandardizedTest[]
+  trackedItems        UserApplicationItem[]
+  shareLinks          ShareLink[]
+}
+
+// Better Auth models
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Domain models
+
+model Question {
+  id            String       @id @default(cuid())
+  subject       String       // e.g. "0455-economics"
+  topic         String       // e.g. "2.1 Demand and Supply"
+  subtopic      String?
+  label         String?      // e.g. "1(a)"
+  type          QuestionType @default(MCQ)
+  content       String       // Markdown with KaTeX
+  options       Json?        // ["A. ...", "B. ...", "C. ...", "D. ..."]
+  answer        Int?         // 0-3 for MCQ
+  marks         Int          @default(1)
+  explanation   String?      // AI/expert explanation
+  year          Int?
+  season        String?      // Spring | Summer | Winter
+  paperVariant  String?
+  imageUrl      String?
+  difficulty    Int?         // 1-5
+  timesAnswered Int          @default(0)
+  timesCorrect  Int          @default(0)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model Class {
+  id        String   @id @default(cuid())
+  name      String
+  title     String?
+  subject   String?
+  teacherId String
+  joinCode  String   @unique @default(cuid())
+  password  String   @default("")
+  createdAt DateTime @default(now())
+
+  teacher     User         @relation("TeacherClasses", fields: [teacherId], references: [id])
+  students    User[]       @relation("StudentClasses")
+  enrollments Enrollment[]
+  assignments Assignment[]
+  liveClasses LiveClass[]
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  studentId String
+  classId   String
+  createdAt DateTime @default(now())
+
+  student User  @relation(fields: [studentId], references: [id])
+  class   Class @relation(fields: [classId], references: [id])
+
+  @@unique([studentId, classId])
+}
+
+model Assignment {
+  id         String           @id @default(cuid())
+  teacherId  String
+  classId    String
+  title      String
+  paperTitle String?
+  paperCode  String?
+  status     AssignmentStatus @default(ACTIVE)
+  content    String           // Tiptap JSON
+  questions  Json?            // [{ id, label, text, marks, type }]
+  dueDate    DateTime
+  files      Json             @default("[]")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  teacher     User         @relation("AssignmentTeacher", fields: [teacherId], references: [id])
+  class       Class        @relation(fields: [classId], references: [id])
+  submissions Submission[]
+}
+
+model Submission {
+  id           String           @id @default(cuid())
+  studentId    String
+  assignmentId String
+  status       SubmissionStatus @default(SUBMITTED)
+  content      String           // Tiptap JSON
+  files        Json             @default("[]")
+  score        Int?
+  feedback     String?
+  aiFeedback   String?   // AI pre-grading result
+  submittedAt  DateTime  @default(now())
+  gradedAt     DateTime?
+  gradedBy     String?
+
+  student    User       @relation(fields: [studentId], references: [id])
+  assignment Assignment @relation(fields: [assignmentId], references: [id])
+
+  @@unique([studentId, assignmentId])
+}
+
+model LiveClass {
+  id        String   @id @default(cuid())
+  teacherId String
+  classId   String
+  title     String
+  roomName  String   // LiveKit room name
+  startsAt  DateTime
+  endsAt    DateTime
+  recording String?  // LiveKit recording URL
+  createdAt DateTime @default(now())
+
+  teacher User  @relation("LiveClassTeacher", fields: [teacherId], references: [id])
+  class   Class @relation(fields: [classId], references: [id])
+}
+
+// ---- 一生一册 Portfolio Models ----
+
+model StudentProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  chineseName      String?  // 中文名
+  englishName      String?  // 英文名
+  classGroup       String?  // H1-2024, H2-2024, H3-2024, Q-2024, T1-2024, T2-2024, K-2024
+  homeroomTeacher  String?  // 班主任（根据班级自动联动）
+  collegeCounselor String?  // 升学老师（根据班级自动联动）
+  targetCountries        Json     @default("[]")
+  targetMajors           Json     @default("[]")
+  targetSchoolsByCountry Json
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AcademicRecord {
+  id        String   @id @default(cuid())
+  userId    String
+  term      String   // "G9上(JEP)", "G9下(JEP)", "G10上(IG)", ...
+  subject   String   // e.g. "Economics (0455)"
+  syllabus  String?  // CIE syllabus code
+  score     String   // e.g. "A*", "92"
+  examType  String   // JEP_INTERNAL / IGCSE / AS_LEVEL / A2_LEVEL / MOCK / PREDICTED / OTHER
+  examDate  DateTime
+  notes     String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Activity {
+  id             String   @id @default(cuid())
+  userId         String
+  name           String
+  type           String   // ACADEMIC / SPORTS / ARTS / LEADERSHIP / SERVICE / INTERNSHIP / OTHER
+  organization   String?
+  role           String?
+  description    String
+  startDate      DateTime
+  endDate        DateTime?
+  hoursPerWeek   Int?
+  weeksPerYear   Int?
+  ongoing        Boolean  @default(false)
+  volunteerHours Float?   // 志愿服务小时数 (仅 type=SERVICE 时使用)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Award {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  competition String?  // 竞赛名（从内置竞赛库选择或自定义）
+  level       String   // SCHOOL / DISTRICT / CITY / PROVINCE / NATIONAL / INTERNATIONAL
+  date        DateTime
+  description String?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Talent {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  category    String   // LANGUAGE / INSTRUMENT / SPORTS / CODING / CERTIFICATE / OTHER
+  level       String?
+  description String?
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Reflection {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  content   String   // TipTap JSON
+  tags      Json    @default("[]") // e.g. ["竞赛", "考试", "活动", "志愿", "目标", "日常"]
+  date      DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model CounselingRecord {
+  id           String   @id @default(cuid())
+  userId       String
+  sessionDate  DateTime
+  participants String   // e.g. "学生、班主任张老师、升学指导李老师"
+  selfReview   String   // 学生自我梳理
+  teacherNote  String   // 老师建议
+  familyPlan   String   // 学生家长具体计划
+  followUp     String?  // 计划落实情况（后续约谈时填写）
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model StandardizedTest {
+  id        String   @id @default(cuid())
+  userId    String
+  examName  String   // "IELTS", "TOEFL", "SAT", "ACT"
+  score     String   // e.g. "7.5", "1520"
+  subScores Json?    // e.g. {"Reading":8.0,"Listening":7.5,"Speaking":7.0,"Writing":6.5}
+  examDate  DateTime
+  notes     String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ---- 申请规划 ----
+model UserApplicationItem {
+  id        String   @id @default(cuid())
+  userId    String
+  itemKey   String   // 静态数据 key, e.g. "bpho_0", "harvard_rea"
+  itemType  String   // COMPETITION | US_SCHOOL | UK_SCHOOL | HK_SCHOOL | SYSTEM_MILESTONE | CUSTOM
+  status    String   @default("tracking")
+  // tracking | registered | preparing | applied | interviewing | admitted | rejected | waitlisted | deferred | completed
+  notes     String?
+  targetDate DateTime?  // 用户自定义提醒日期
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, itemKey])
+}
+
+// ---- 分享 ----
+model ShareLink {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
